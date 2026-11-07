@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "227025350114",
+    "project_id": "academic-management-app-5cc49",
+    "storage_bucket": "academic-management-app-5cc49.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:227025350114:android:8b857c296917af8b33ddbb",
+        "android_client_info": {
+          "package_name": "com.aei.academicapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9Gy1jiPK8dghanPq4NcaVqN2svbRrX1E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
