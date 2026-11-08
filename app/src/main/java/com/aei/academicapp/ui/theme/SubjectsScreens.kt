@@ -2,6 +2,7 @@ package com.aei.academicapp.ui.theme
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,6 +13,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -52,12 +54,19 @@ fun rememberSubjects(): SubjectsHolder {
 }
 
 @Composable
-fun FsSubjectCard(s: FsSubject, trailing: @Composable (() -> Unit)? = null) {
+fun FsSubjectCard(
+    s: FsSubject,
+    onClick: (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null
+) {
+    val clickModifier =
+        if (onClick != null) Modifier.clip(RoundedCornerShape(16.dp)).clickable { onClick() }
+        else Modifier
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = Color.White,
         border = BorderStroke(1.dp, BorderGray),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().then(clickModifier)
     ) {
         Row(
             Modifier.padding(14.dp),
@@ -87,7 +96,7 @@ fun FsSubjectCard(s: FsSubject, trailing: @Composable (() -> Unit)? = null) {
 }
 
 @Composable
-fun SubjectsListScreen(onNavigate: (String) -> Unit) {
+fun SubjectsListScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> Unit) {
     val subjects = rememberSubjects()
 
     Scaffold(
@@ -127,7 +136,7 @@ fun SubjectsListScreen(onNavigate: (String) -> Unit) {
             }
 
             subjects.list.forEach { s ->
-                FsSubjectCard(s)
+                FsSubjectCard(s, onClick = { onOpen(s) })
                 Spacer(Modifier.height(12.dp))
             }
             Spacer(Modifier.height(16.dp))
@@ -136,7 +145,7 @@ fun SubjectsListScreen(onNavigate: (String) -> Unit) {
 }
 
 @Composable
-fun ManageSubjectsScreen(onNavigate: (String) -> Unit) {
+fun ManageSubjectsScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> Unit) {
     val subjects = rememberSubjects()
     var name by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
@@ -215,6 +224,7 @@ fun ManageSubjectsScreen(onNavigate: (String) -> Unit) {
             Spacer(Modifier.height(12.dp))
             Text("TEACHER WORKSPACE", fontSize = 11.sp, color = MutedText)
             Text("Manage subjects", fontSize = 30.sp, color = DarkText)
+            Text("Tap a subject to manage its chapters.", fontSize = 12.sp, color = MutedText)
             Spacer(Modifier.height(16.dp))
 
             subjects.error?.let {
@@ -230,7 +240,7 @@ fun ManageSubjectsScreen(onNavigate: (String) -> Unit) {
             }
 
             subjects.list.forEach { s ->
-                FsSubjectCard(s) {
+                FsSubjectCard(s, onClick = { onOpen(s) }) {
                     IconButton(onClick = { toDelete = s }) {
                         Icon(Icons.Filled.Delete, contentDescription = "Delete", tint = MutedText)
                     }

@@ -1,5 +1,6 @@
 package com.aei.academicapp.ui.theme
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,11 +27,21 @@ import java.util.Locale
 @Composable
 fun TeacherApp(name: String, onLogout: () -> Unit) {
     var tab by remember { mutableStateOf("Home") }
-    val go: (String) -> Unit = { tab = it }
+    var openSubject by remember { mutableStateOf<FsSubject?>(null) }
+    val go: (String) -> Unit = { openSubject = null; tab = it }
+
+    BackHandler(enabled = openSubject != null) { openSubject = null }
 
     when (tab) {
         "Notices" -> CreateNoticeScreen(name, go)
-        "Materials" -> ManageSubjectsScreen(go)
+        "Materials" -> {
+            val s = openSubject
+            if (s != null) {
+                ChaptersScreen(s, true, { openSubject = null }, go)
+            } else {
+                ManageSubjectsScreen(go, onOpen = { openSubject = it })
+            }
+        }
         "People" -> TeacherProfileTab(name, onLogout, go)
         else -> TeacherPlaceholder(tab, name, go)
     }

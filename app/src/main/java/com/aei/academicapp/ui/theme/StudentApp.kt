@@ -1,5 +1,6 @@
 package com.aei.academicapp.ui.theme
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -11,11 +12,21 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun StudentApp(name: String, onLogout: () -> Unit) {
     var tab by remember { mutableStateOf("Home") }
-    val go: (String) -> Unit = { tab = it }
+    var openSubject by remember { mutableStateOf<FsSubject?>(null) }
+    val go: (String) -> Unit = { openSubject = null; tab = it }
+
+    BackHandler(enabled = openSubject != null) { openSubject = null }
 
     when (tab) {
         "Home" -> NoticesScreen(onNavigate = go)
-        "Materials" -> SubjectsListScreen(go)
+        "Materials" -> {
+            val s = openSubject
+            if (s != null) {
+                ChaptersScreen(s, false, { openSubject = null }, go)
+            } else {
+                SubjectsListScreen(go, onOpen = { openSubject = it })
+            }
+        }
         "Assignments" -> AssignmentsScreen(onNavigate = go)
         "AI" -> PlaceholderScreen("AI assistant", "AI", "Coming soon.", go)
         else -> PeopleTab(name, onLogout, go)
