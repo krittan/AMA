@@ -23,6 +23,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun TeacherApp(name: String, onLogout: () -> Unit) {
@@ -40,10 +42,11 @@ fun TeacherApp(name: String, onLogout: () -> Unit) {
             if (s != null) {
                 ChaptersScreen(s, true, { openSubject = null }, go)
             } else {
-                ManageSubjectsScreen(go, onOpen = { openSubject = it })
+                TeacherSubjectsScreen(go, onOpen = { openSubject = it })
             }
         }
-        "People" -> TeacherProfileTab(name, onLogout, go)
+        "People" -> TeacherProfileScreen(name, onLogout, go)
+        "Home" -> TeacherHomeScreen(name, go)
         else -> TeacherPlaceholder(tab, name, go)
     }
 }
@@ -126,6 +129,7 @@ fun CreateNoticeScreen(
     onNavigate: (String) -> Unit,
     onPublished: () -> Unit = {}
 ) {
+    val context = LocalContext.current
     var title by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("") }
     var room by remember { mutableStateOf("") }
@@ -158,13 +162,21 @@ fun CreateNoticeScreen(
             "createdAt" to FieldValue.serverTimestamp()
         )
         FirebaseFirestore.getInstance().collection("notices").add(data)
-            .addOnSuccessListener {
+            .addOnSuccessListener { ref ->
                 saving = false
                 statusIsError = false
                 status = "Notice published."
                 title = ""
                 room = ""
                 message = ""
+                sendPush("notice", ref.id) { ok, err ->
+                    Toast.makeText(
+                        context,
+                        if (ok) "Notice published and students notified."
+                        else "Notice published, but the push failed: $err",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
                 onPublished()
             }
             .addOnFailureListener {

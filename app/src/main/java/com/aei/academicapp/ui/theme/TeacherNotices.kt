@@ -14,20 +14,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 data class OwnNotice(
     val id: String,
     val subject: String,
     val title: String,
+    val message: String,
     val date: String,
     val time: String,
     val room: String,
@@ -74,6 +71,7 @@ private fun TeacherNoticeList(onNavigate: (String) -> Unit, onNew: () -> Unit) {
                         id = d.id,
                         subject = d.getString("subject") ?: "",
                         title = d.getString("title") ?: "",
+                        message = d.getString("message") ?: "",
                         date = d.getString("date") ?: "",
                         time = d.getString("time") ?: "",
                         room = d.getString("room") ?: "",
@@ -104,8 +102,6 @@ private fun TeacherNoticeList(onNavigate: (String) -> Unit, onNew: () -> Unit) {
         )
     }
 
-    val fmt = remember { SimpleDateFormat("d MMM, h:mm a", Locale.getDefault()) }
-
     Scaffold(
         containerColor = Color.White,
         bottomBar = { TeacherBottomBar("Notices", onNavigate) }
@@ -117,28 +113,10 @@ private fun TeacherNoticeList(onNavigate: (String) -> Unit, onNew: () -> Unit) {
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
-            Spacer(Modifier.height(12.dp))
-            Text("TEACHER WORKSPACE", fontSize = 11.sp, color = MutedText)
-            Text("Notices", fontSize = 30.sp, color = DarkText)
-            Spacer(Modifier.height(12.dp))
-
-            Button(
-                onClick = onNew,
-                colors = ButtonDefaults.buttonColors(containerColor = AppBlue),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) { Text("+ New notice", fontSize = 15.sp) }
-
-            Spacer(Modifier.height(20.dp))
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Posted by you", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = DarkText)
-                Text("${notices.size} notices", fontSize = 12.sp, color = MutedText)
+            ScreenHeader("TEACHER WORKSPACE", "Notices") {
+                AddPill("+ New") { onNew() }
             }
-            Spacer(Modifier.height(12.dp))
+            SectionHeader("Posted by you", "${notices.size}")
 
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
@@ -151,54 +129,52 @@ private fun TeacherNoticeList(onNavigate: (String) -> Unit, onNew: () -> Unit) {
                     color = AppBlue
                 )
             } else if (notices.isEmpty() && error == null) {
-                Text(
-                    "You haven't posted any notices yet.",
-                    fontSize = 13.sp,
-                    color = MutedText,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
+                EmptyCard(
+                    "No notices yet",
+                    "Tap + New to post your first notice to students."
                 )
             }
 
             notices.forEach { n ->
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
                     color = Color.White,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        Modifier.padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 16.dp)
                     ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(n.subject, fontSize = 12.sp, color = AppBlue)
-                            Spacer(Modifier.height(4.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (n.subject.isNotBlank()) Chip(n.subject, AppLightBlue, AppBlue)
+                            Spacer(Modifier.weight(1f))
+                            Text(timeAgo(n.createdAt), fontSize = 11.sp, color = MutedText)
+                            IconButton(onClick = { toDelete = n }) {
+                                Icon(
+                                    Icons.Filled.Delete,
+                                    contentDescription = "Delete notice",
+                                    tint = MutedText
+                                )
+                            }
+                        }
+                        Column(Modifier.padding(end = 12.dp)) {
                             Text(
-                                n.title, fontSize = 16.sp,
+                                n.title, fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold, color = DarkText
                             )
-                            Spacer(Modifier.height(6.dp))
-                            Text(
-                                buildString {
-                                    append(n.date)
-                                    if (n.time.isNotBlank()) append(" · ${n.time}")
-                                    if (n.room.isNotBlank()) append(" · Room ${n.room}")
-                                },
-                                fontSize = 11.sp, color = MutedText
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                "Posted " + fmt.format(Date(n.createdAt)),
-                                fontSize = 11.sp, color = MutedText
-                            )
-                        }
-                        IconButton(onClick = { toDelete = n }) {
-                            Icon(
-                                Icons.Filled.Delete,
-                                contentDescription = "Delete notice",
-                                tint = MutedText
-                            )
+                            if (n.message.isNotBlank()) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    n.message, fontSize = 13.sp, lineHeight = 18.sp,
+                                    color = BodyText, maxLines = 2
+                                )
+                            }
+                            Spacer(Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (n.date.isNotBlank()) InfoPill(n.date)
+                                if (n.time.isNotBlank()) InfoPill(n.time)
+                                if (n.room.isNotBlank()) InfoPill("Room ${n.room}")
+                            }
                         }
                     }
                 }
