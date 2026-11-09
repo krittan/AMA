@@ -33,7 +33,8 @@ fun TeacherApp(name: String, onLogout: () -> Unit) {
     BackHandler(enabled = openSubject != null) { openSubject = null }
 
     when (tab) {
-        "Notices" -> CreateNoticeScreen(name, go)
+        "Assignments" -> TeacherAssignmentsTab(name, go)
+        "Notices" -> TeacherNoticesTab(name, go)
         "Materials" -> {
             val s = openSubject
             if (s != null) {
@@ -120,7 +121,11 @@ fun TeacherProfileTab(name: String, onLogout: () -> Unit, onNavigate: (String) -
 }
 
 @Composable
-fun CreateNoticeScreen(teacherName: String, onNavigate: (String) -> Unit) {
+fun CreateNoticeScreen(
+    teacherName: String,
+    onNavigate: (String) -> Unit,
+    onPublished: () -> Unit = {}
+) {
     var title by remember { mutableStateOf("") }
     var subject by remember { mutableStateOf("") }
     var room by remember { mutableStateOf("") }
@@ -160,6 +165,7 @@ fun CreateNoticeScreen(teacherName: String, onNavigate: (String) -> Unit) {
                 title = ""
                 room = ""
                 message = ""
+                onPublished()
             }
             .addOnFailureListener {
                 saving = false

@@ -8,9 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-
+import com.aei.academicapp.NoticePushSetup
+import com.aei.academicapp.PushSetup
 @Composable
 fun StudentApp(name: String, onLogout: () -> Unit) {
+    NoticePushSetup()
     var tab by remember { mutableStateOf("Home") }
     var openSubject by remember { mutableStateOf<FsSubject?>(null) }
     val go: (String) -> Unit = { openSubject = null; tab = it }
@@ -27,7 +29,7 @@ fun StudentApp(name: String, onLogout: () -> Unit) {
                 SubjectsListScreen(go, onOpen = { openSubject = it })
             }
         }
-        "Assignments" -> AssignmentsScreen(onNavigate = go)
+        "Assignments" -> StudentAssignmentsScreen(name, go)
         "AI" -> PlaceholderScreen("AI assistant", "AI", "Coming soon.", go)
         else -> PeopleTab(name, onLogout, go)
     }
@@ -73,7 +75,7 @@ fun PeopleTab(name: String, onLogout: () -> Unit, onNavigate: (String) -> Unit) 
             Spacer(Modifier.height(8.dp))
             Text("Signed in as $name", fontSize = 14.sp, color = MutedText)
             Spacer(Modifier.height(24.dp))
-            OutlinedButton(onClick = onLogout) { Text("Log out") }
+            OutlinedButton(onClick = { PushSetup.unsubscribe(); onLogout() }) { Text("Log out") }
         }
     }
 }
