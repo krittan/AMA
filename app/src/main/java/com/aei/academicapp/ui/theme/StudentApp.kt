@@ -11,11 +11,27 @@ import androidx.compose.ui.unit.sp
 import com.aei.academicapp.NoticePushSetup
 import com.aei.academicapp.PushSetup
 @Composable
-fun StudentApp(name: String, onLogout: () -> Unit) {
+fun StudentApp(
+    name: String,
+    onLogout: () -> Unit,
+    openTarget: String? = null,
+    onTargetHandled: () -> Unit = {}
+) {
     NoticePushSetup()
     var tab by remember { mutableStateOf("Home") }
     var openSubject by remember { mutableStateOf<FsSubject?>(null) }
     val go: (String) -> Unit = { openSubject = null; tab = it }
+
+    LaunchedEffect(openTarget) {
+        if (openTarget != null) {
+            when (openTarget) {
+                "material" -> go("Materials")
+                "assignment" -> go("Assignments")
+                else -> go("Home")
+            }
+            onTargetHandled()
+        }
+    }
 
     BackHandler(enabled = openSubject != null) { openSubject = null }
 

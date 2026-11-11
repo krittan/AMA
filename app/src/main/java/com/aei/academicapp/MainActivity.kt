@@ -20,8 +20,10 @@ import com.aei.academicapp.ui.theme.StudentApp
 import com.aei.academicapp.ui.theme.TeacherApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-
+import android.content.Intent
 class MainActivity : ComponentActivity() {
+    private var openTarget by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -34,16 +36,26 @@ class MainActivity : ComponentActivity() {
                 android.graphics.Color.TRANSPARENT
             )
         )
+        openTarget = intent?.getStringExtra("kind")
         setContent {
             AcademicManagementAppTheme(darkTheme = false, dynamicColor = false) {
-                AppRoot()
+                AppRoot(
+                    openTarget = openTarget,
+                    onTargetHandled = { openTarget = null }
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openTarget = intent.getStringExtra("kind")
     }
 }
 
 @Composable
-fun AppRoot() {
+fun AppRoot(openTarget: String? = null, onTargetHandled: () -> Unit = {}) {
     var session by remember { mutableStateOf<Session>(Session.LoggedOut) }
     var checking by remember { mutableStateOf(true) }
 
@@ -88,7 +100,12 @@ fun AppRoot() {
             )
             is Session.LoggedIn -> {
                 if (s.role == "student") {
-                    StudentApp(name = s.name, onLogout = logout)
+                    StudentApp(
+                        name = s.name,
+                        onLogout = logout,
+                        openTarget = openTarget,
+                        onTargetHandled = onTargetHandled
+                    )
                 } else {
                     TeacherApp(name = s.name, onLogout = logout)
                 }
