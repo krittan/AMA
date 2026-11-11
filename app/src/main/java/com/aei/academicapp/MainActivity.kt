@@ -20,10 +20,8 @@ import com.aei.academicapp.ui.theme.StudentApp
 import com.aei.academicapp.ui.theme.TeacherApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import android.content.Intent
-class MainActivity : ComponentActivity() {
-    private var openTarget by mutableStateOf<String?>(null)
 
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -36,26 +34,16 @@ class MainActivity : ComponentActivity() {
                 android.graphics.Color.TRANSPARENT
             )
         )
-        openTarget = intent?.getStringExtra("kind")
         setContent {
             AcademicManagementAppTheme(darkTheme = false, dynamicColor = false) {
-                AppRoot(
-                    openTarget = openTarget,
-                    onTargetHandled = { openTarget = null }
-                )
+                AppRoot()
             }
         }
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        openTarget = intent.getStringExtra("kind")
     }
 }
 
 @Composable
-fun AppRoot(openTarget: String? = null, onTargetHandled: () -> Unit = {}) {
+fun AppRoot() {
     var session by remember { mutableStateOf<Session>(Session.LoggedOut) }
     var checking by remember { mutableStateOf(true) }
 
@@ -100,12 +88,7 @@ fun AppRoot(openTarget: String? = null, onTargetHandled: () -> Unit = {}) {
             )
             is Session.LoggedIn -> {
                 if (s.role == "student") {
-                    StudentApp(
-                        name = s.name,
-                        onLogout = logout,
-                        openTarget = openTarget,
-                        onTargetHandled = onTargetHandled
-                    )
+                    StudentApp(name = s.name, onLogout = logout)
                 } else {
                     TeacherApp(name = s.name, onLogout = logout)
                 }
