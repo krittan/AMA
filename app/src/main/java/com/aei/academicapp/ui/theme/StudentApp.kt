@@ -10,12 +10,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aei.academicapp.NoticePushSetup
 import com.aei.academicapp.PushSetup
+import com.aei.academicapp.PushNav
+
 @Composable
 fun StudentApp(name: String, onLogout: () -> Unit) {
     NoticePushSetup()
     var tab by remember { mutableStateOf("Home") }
     var openSubject by remember { mutableStateOf<FsSubject?>(null) }
     val go: (String) -> Unit = { openSubject = null; tab = it }
+    val pushRequest = PushNav.request
+    LaunchedEffect(pushRequest) {
+        if (pushRequest != null) {
+            if (System.currentTimeMillis() - pushRequest.at < 120_000) {
+                openSubject = null
+                tab = pushRequest.tab
+            }
+            PushNav.request = null
+        }
+    }
 
     BackHandler(enabled = openSubject != null) { openSubject = null }
 

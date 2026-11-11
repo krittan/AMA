@@ -14,7 +14,7 @@ import com.google.firebase.messaging.RemoteMessage
 class NoticeMessagingService : FirebaseMessagingService() {
 
     // Runs when a push arrives while the app is open.
-    // When the app is closed, Android shows the notification by itself.
+    // When the app is closed or in the background, Android shows the notification itself.
     override fun onMessageReceived(message: RemoteMessage) {
         val title = message.notification?.title ?: message.data["title"] ?: "New notice"
         val body = message.notification?.body ?: message.data["body"] ?: ""
@@ -27,11 +27,15 @@ class NoticeMessagingService : FirebaseMessagingService() {
 
         PushSetup.createChannel(this)
 
+        val id = System.currentTimeMillis().toInt()
+
         val open = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            message.data["kind"]?.let { putExtra("kind", it) }
+            message.data["id"]?.let { putExtra("id", it) }
         }
         val pending = PendingIntent.getActivity(
-            this, 0, open,
+            this, id, open,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
@@ -46,6 +50,6 @@ class NoticeMessagingService : FirebaseMessagingService() {
             .build()
 
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        manager.notify(System.currentTimeMillis().toInt(), notification)
+        manager.notify(id, notification)
     }
 }

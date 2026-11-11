@@ -35,6 +35,7 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
     var showPassword by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var showReset by remember { mutableStateOf(false) }
 
     fun signIn() {
         if (email.isBlank() || password.isBlank()) {
@@ -80,7 +81,9 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
                 error = "Could not sign in. Check your email, password and internet."
             }
     }
-
+    if (showReset) {
+        ForgotPasswordDialog(initialEmail = email, onDismiss = { showReset = false })
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -168,7 +171,7 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 12.dp)
-                .clickable {}
+                .clickable { showReset = true }
         )
 
         error?.let {
