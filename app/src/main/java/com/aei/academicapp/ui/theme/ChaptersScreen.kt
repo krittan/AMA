@@ -135,10 +135,19 @@ fun ChaptersScreen(
                                 "createdAt" to FieldValue.serverTimestamp()
                             )
                         )
-                        .addOnSuccessListener {
+                        .addOnSuccessListener { ref ->
                             uploadingChapterId = null
                             statusIsError = false
                             status = "Uploaded ${file.fileName}."
+                            sendPush("material", ref.id) { ok, err ->
+                                if (ok) {
+                                    statusIsError = false
+                                    status = "Uploaded ${file.fileName}. Students notified."
+                                } else {
+                                    statusIsError = true
+                                    status = "Uploaded, but the push failed: $err"
+                                }
+                            }
                         }
                         .addOnFailureListener {
                             uploadingChapterId = null

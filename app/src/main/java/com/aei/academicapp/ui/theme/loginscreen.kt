@@ -168,7 +168,7 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 12.dp)
-                .clickable { }
+                .clickable {}
         )
 
         error?.let {
