@@ -4,12 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -17,9 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import java.text.SimpleDateFormat
@@ -28,6 +24,7 @@ import java.util.Date
 import java.util.Locale
 
 data class NoticeItem(
+    val id: String,
     val course: String,
     val isNew: Boolean,
     val title: String,
@@ -35,9 +32,53 @@ data class NoticeItem(
     val date: String,
     val time: String,
     val room: String,
-    val author: String,
-    val createdAt: Long = 0L
+    val authorName: String,
+    val createdAt: Long
 )
+
+class NoticesHolder {
+    var list by mutableStateOf<List<NoticeItem>>(emptyList())
+    var loading by mutableStateOf(true)
+    var error by mutableStateOf<String?>(null)
+}
+
+@Composable
+fun rememberNotices(): NoticesHolder {
+    val holder = remember { NoticesHolder() }
+    DisposableEffect(Unit) {
+        val registration = FirebaseFirestore.getInstance()
+            .collection("notices")
+            .orderBy("createdAt", Query.Direction.DESCENDING)
+            .addSnapshotListener { snap, e ->
+                holder.loading = false
+                if (e != null) {
+                    holder.error = "Could not load notices. Check your internet."
+                    return@addSnapshotListener
+                }
+                holder.error = null
+                val now = System.currentTimeMillis()
+                holder.list = snap?.documents?.map { d ->
+                    val created = d.getTimestamp(
+                        "createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE
+                    )?.toDate()?.time ?: now
+                    NoticeItem(
+                        id = d.id,
+                        course = d.getString("subject") ?: "",
+                        isNew = now - created < 24L * 60 * 60 * 1000,
+                        title = d.getString("title") ?: "",
+                        message = d.getString("message") ?: "",
+                        date = d.getString("date") ?: "",
+                        time = d.getString("time") ?: "",
+                        room = d.getString("room") ?: "",
+                        authorName = d.getString("createdByName") ?: "Teacher",
+                        createdAt = created
+                    )
+                } ?: emptyList()
+            }
+        onDispose { registration.remove() }
+    }
+    return holder
+}
 
 private fun startOfToday(): Long {
     val c = Calendar.getInstance()
@@ -49,52 +90,15 @@ private fun startOfToday(): Long {
 }
 
 @Composable
-fun NoticesScreen(onNavigate: (String) -> Unit = {}) {
-    var notices by remember { mutableStateOf<List<NoticeItem>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
+fun NoticesScreen(onNavigate: (String) -> Unit = {}, onBack: (() -> Unit)? = null) {
+    val notices = rememberNotices()
     var filter by remember { mutableStateOf("All") }
-
-    DisposableEffect(Unit) {
-        val fmt = SimpleDateFormat("d MMM, h:mm a", Locale.getDefault())
-        val registration = FirebaseFirestore.getInstance()
-            .collection("notices")
-            .orderBy("createdAt", Query.Direction.DESCENDING)
-            .addSnapshotListener { snap, e ->
-                loading = false
-                if (e != null) {
-                    error = "Could not load notices. Check your internet."
-                    return@addSnapshotListener
-                }
-                error = null
-                notices = snap?.documents?.map { d ->
-                    val created = d.getTimestamp("createdAt")?.toDate()?.time
-                        ?: System.currentTimeMillis()
-                    NoticeItem(
-                        course = d.getString("subject") ?: "",
-                        isNew = System.currentTimeMillis() - created < 24L * 60 * 60 * 1000,
-                        title = d.getString("title") ?: "",
-                        message = d.getString("message") ?: "",
-                        date = d.getString("date") ?: "",
-                        time = d.getString("time") ?: "",
-                        room = d.getString("room") ?: "",
-                        author = (d.getString("createdByName") ?: "Teacher") +
-                                " · " + fmt.format(Date(created)),
-                        createdAt = created
-                    )
-                } ?: emptyList()
-            }
-        onDispose { registration.remove() }
-    }
-
+    val weekAgo = System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
     val visible = when (filter) {
-        "Today" -> notices.filter { it.createdAt >= startOfToday() }
-        "This week" -> notices.filter {
-            it.createdAt >= System.currentTimeMillis() - 7L * 24 * 60 * 60 * 1000
-        }
-        else -> notices
+        "Today" -> notices.list.filter { it.createdAt >= startOfToday() }
+        "This week" -> notices.list.filter { it.createdAt >= weekAgo }
+        else -> notices.list
     }
-    val newCount = visible.count { it.isNew }
     val todayText = SimpleDateFormat("EEEE, d MMMM", Locale.getDefault())
         .format(Date()).uppercase()
 
@@ -103,39 +107,17 @@ fun NoticesScreen(onNavigate: (String) -> Unit = {}) {
         bottomBar = { AppBottomBar("Home", onNavigate) }
     ) { padding ->
         Column(
-            modifier = Modifier
+            Modifier
                 .padding(padding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
-            Spacer(Modifier.height(12.dp))
-
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
-                    Text(todayText, fontSize = 11.sp, color = MutedText)
-                    Text("Notices", fontSize = 30.sp, color = DarkText)
-                }
-                Surface(
-                    shape = CircleShape,
-                    color = Color.White,
-                    border = BorderStroke(1.dp, BorderGray),
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Filled.Notifications, "Notifications",
-                            tint = DarkText, modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
+            if (onBack != null) {
+                Spacer(Modifier.height(12.dp))
+                BackPill("Home", onBack)
             }
-
-            Spacer(Modifier.height(16.dp))
+            ScreenHeader(todayText, "Notices")
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("All", "Today", "This week").forEach { f ->
@@ -155,43 +137,29 @@ fun NoticesScreen(onNavigate: (String) -> Unit = {}) {
             }
 
             Spacer(Modifier.height(20.dp))
+            SectionHeader("Class updates", "${visible.size}")
 
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Class updates", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = DarkText)
-                if (newCount > 0) Text("$newCount new", fontSize = 12.sp, color = AppBlue)
-            }
-
-            Spacer(Modifier.height(12.dp))
-
-            error?.let {
+            notices.error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
                 Spacer(Modifier.height(12.dp))
             }
 
-            if (loading) {
+            if (notices.loading) {
                 CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     color = AppBlue
                 )
-            } else if (visible.isEmpty() && error == null) {
-                Text(
-                    "No notices yet. New notices from your teachers will appear here.",
-                    fontSize = 13.sp,
-                    color = MutedText,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
+            } else if (visible.isEmpty() && notices.error == null) {
+                EmptyCard(
+                    "No notices here",
+                    "New notices from your teachers will appear here."
                 )
             }
 
-            visible.forEach { notice ->
-                NoticeCard(notice)
+            visible.forEach { n ->
+                NoticeCard(n)
                 Spacer(Modifier.height(12.dp))
             }
-
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -200,40 +168,41 @@ fun NoticesScreen(onNavigate: (String) -> Unit = {}) {
 @Composable
 fun NoticeCard(n: NoticeItem) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         color = Color.White,
         border = BorderStroke(1.dp, BorderGray),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp)) {
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(n.course, fontSize = 12.sp, color = AppBlue)
-                if (n.isNew) Chip("New", AppLightBlue, AppBlue)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (n.course.isNotBlank()) Chip(n.course, AppLightBlue, AppBlue)
+                Spacer(Modifier.weight(1f))
+                if (n.isNew) Chip("New", AppBlue, Color.White)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Text(n.title, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = DarkText)
             if (n.message.isNotBlank()) {
                 Spacer(Modifier.height(6.dp))
-                Text(n.message, fontSize = 13.sp, color = BodyText)
+                Text(
+                    n.message, fontSize = 13.sp, lineHeight = 18.sp,
+                    color = BodyText, maxLines = 3
+                )
             }
             Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.DateRange, null, tint = MutedText, modifier = Modifier.size(14.dp))
-                Spacer(Modifier.width(4.dp))
-                Text(n.date, fontSize = 11.sp, color = MutedText)
-                Spacer(Modifier.width(12.dp))
-                Text(n.time, fontSize = 11.sp, color = MutedText)
-                if (n.room.isNotBlank()) {
-                    Spacer(Modifier.width(12.dp))
-                    Text("Room ${n.room}", fontSize = 11.sp, color = MutedText)
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (n.date.isNotBlank()) InfoPill(n.date)
+                if (n.time.isNotBlank()) InfoPill(n.time)
+                if (n.room.isNotBlank()) InfoPill("Room ${n.room}")
             }
-            Spacer(Modifier.height(8.dp))
-            Text(n.author, fontSize = 11.sp, color = MutedText)
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                InitialsAvatar(n.authorName, 26.dp, 9.sp)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    n.authorName + " · " + timeAgo(n.createdAt),
+                    fontSize = 11.sp, color = MutedText
+                )
+            }
         }
     }
 }

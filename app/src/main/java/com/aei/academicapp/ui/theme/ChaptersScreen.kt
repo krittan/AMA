@@ -245,21 +245,13 @@ fun ChaptersScreen(
                 .padding(horizontal = 20.dp)
         ) {
             Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.clickable { onBack() }.padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = DarkText
-                )
-                Spacer(Modifier.width(6.dp))
-                Text("Subjects", fontSize = 14.sp, color = DarkText)
-            }
+            BackPill("Subjects", onBack)
 
             Text(subject.name, fontSize = 28.sp, color = DarkText)
-            Text(subject.code, fontSize = 12.sp, color = MutedText)
+
+            Text(subject.name, fontSize = 28.sp, color = DarkText)
+            Spacer(Modifier.height(6.dp))
+            Chip(subject.code, AppLightBlue, AppBlue)
             Spacer(Modifier.height(16.dp))
             Text("Chapters", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = DarkText)
 

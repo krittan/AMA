@@ -18,15 +18,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-private val MissedBg = Color(0xFFFDECEC)
-private val MissedFg = Color(0xFFB3261E)
+val UrgentBg = Color(0xFFFFF4E5)
+val UrgentFg = Color(0xFF9A5B00)
 
 @Composable
 fun StudentAssignmentsScreen(studentName: String, onNavigate: (String) -> Unit) {
@@ -92,10 +95,7 @@ private fun StudentAssignmentList(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
-            Spacer(Modifier.height(12.dp))
-            Text("YOUR WORK", fontSize = 11.sp, color = MutedText)
-            Text("Assignments", fontSize = 30.sp, color = DarkText)
-            Spacer(Modifier.height(16.dp))
+            ScreenHeader("YOUR WORK", "Assignments")
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("To do", "Submitted", "Missed").forEach { f ->
@@ -126,50 +126,48 @@ private fun StudentAssignmentList(
                     color = AppBlue
                 )
             } else if (shown.isEmpty() && assignments.error == null) {
-                Text(
-                    when (filter) {
-                        "To do" -> "Nothing to do right now."
-                        "Submitted" -> "You haven't submitted anything yet."
-                        else -> "You haven't missed any deadlines."
-                    },
-                    fontSize = 13.sp,
-                    color = MutedText,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp)
-                )
+                when (filter) {
+                    "To do" -> EmptyCard("Nothing to do right now", "New assignments will appear here.")
+                    "Submitted" -> EmptyCard("Nothing submitted yet", "Your submitted work will be listed here.")
+                    else -> EmptyCard("No missed deadlines", "Keep it up!")
+                }
             }
 
             shown.forEach { a ->
                 val status = statusOf(a)
+                val urgent = status == "To do" && a.dueAt - now < 24L * 60 * 60 * 1000
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    onClick = { onOpen(a.id) },
+                    shape = RoundedCornerShape(18.dp),
                     color = Color.White,
                     border = BorderStroke(1.dp, BorderGray),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { onOpen(a.id) }
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(a.subjectName, fontSize = 12.sp, color = AppBlue)
-                            when (status) {
-                                "Submitted" -> Chip("Submitted", AppLightBlue, AppBlue)
-                                "Missed" -> Chip("Missed", MissedBg, MissedFg)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (a.subjectName.isNotBlank()) {
+                                Chip(a.subjectName, AppLightBlue, AppBlue)
+                            }
+                            Spacer(Modifier.weight(1f))
+                            when {
+                                status == "Submitted" -> Chip("✓ Submitted", AppLightBlue, AppBlue)
+                                status == "Missed" -> Chip("Missed", AlertRedBg, AlertRed)
+                                urgent -> Chip(timeLeftText(a.dueAt), UrgentBg, UrgentFg)
                                 else -> Chip(timeLeftText(a.dueAt), SoftBg, BodyText)
                             }
                         }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             a.title, fontSize = 17.sp,
                             fontWeight = FontWeight.Bold, color = DarkText
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(4.dp))
                         Text("Due " + formatDateTime(a.dueAt), fontSize = 12.sp, color = MutedText)
+                        Spacer(Modifier.height(10.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spacer(Modifier.weight(1f))
+                            Text("Open ›", fontSize = 12.sp, color = AppBlue)
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -193,6 +191,8 @@ private fun StudentAssignmentDetail(
     var status by remember { mutableStateOf<String?>(null) }
     var statusIsError by remember { mutableStateOf(false) }
     val closed = a.dueAt < System.currentTimeMillis()
+    val dateText = SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(Date(a.dueAt))
+    val timeText = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(a.dueAt))
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -248,84 +248,115 @@ private fun StudentAssignmentDetail(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
-            Spacer(Modifier.height(8.dp))
-            TextButton(onClick = onBack) { Text("← Assignments") }
-
-            Text(a.subjectName, fontSize = 12.sp, color = AppBlue)
-            Spacer(Modifier.height(4.dp))
-            Text(a.title, fontSize = 26.sp, color = DarkText)
             Spacer(Modifier.height(12.dp))
+            BackPill("Assignments", onBack)
+            Spacer(Modifier.height(16.dp))
 
-            Surface(shape = RoundedCornerShape(14.dp), color = SoftBg, modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp)) {
-                    Text("DUE", fontSize = 10.sp, color = MutedText)
-                    Text(formatDateTime(a.dueAt), fontSize = 15.sp, color = DarkText)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        timeLeftText(a.dueAt), fontSize = 12.sp,
-                        color = if (closed) MissedFg else AppBlue
-                    )
+            if (a.subjectName.isNotBlank()) {
+                Chip(a.subjectName, AppLightBlue, AppBlue)
+                Spacer(Modifier.height(10.dp))
+            }
+            Text(a.title, fontSize = 28.sp, lineHeight = 34.sp, color = DarkText)
+            Spacer(Modifier.height(18.dp))
+
+            Row(
+                Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = SoftBg,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text("DUE", fontSize = 10.sp, letterSpacing = 0.8.sp, color = MutedText)
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            dateText, fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium, color = DarkText
+                        )
+                        Text(timeText, fontSize = 13.sp, color = MutedText)
+                        Spacer(Modifier.height(10.dp))
+                        if (closed) Chip("Closed", AlertRedBg, AlertRed)
+                        else Chip(timeLeftText(a.dueAt), AppLightBlue, AppBlue)
+                    }
+                }
+                val statusBg = when {
+                    sub != null -> AppLightBlue
+                    closed -> AlertRedBg
+                    else -> SoftBg
+                }
+                val statusFg = when {
+                    sub != null -> AppBlue
+                    closed -> AlertRed
+                    else -> DarkText
+                }
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = statusBg,
+                    modifier = Modifier.weight(1f).fillMaxHeight()
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(
+                            "STATUS", fontSize = 10.sp,
+                            letterSpacing = 0.8.sp, color = statusFg
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            when {
+                                sub != null -> "Submitted"
+                                closed -> "Missed"
+                                else -> "Not submitted"
+                            },
+                            fontSize = 16.sp, fontWeight = FontWeight.Medium, color = statusFg
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            when {
+                                sub != null -> formatDateTime(sub.submittedAt)
+                                closed -> "Deadline passed"
+                                else -> "Upload before the deadline"
+                            },
+                            fontSize = 12.sp, color = statusFg
+                        )
+                    }
                 }
             }
 
             if (a.instructions.isNotBlank()) {
-                Spacer(Modifier.height(16.dp))
-                Text("Instructions", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = DarkText)
-                Spacer(Modifier.height(6.dp))
-                Text(a.instructions, fontSize = 14.sp, color = BodyText)
-            }
-
-            if (a.fileUrl.isNotBlank()) {
-                Spacer(Modifier.height(16.dp))
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(AppLightBlue)
-                        .clickable {
-                            openPdfExternally(context, a.fileUrl) { msg ->
-                                statusIsError = true
-                                status = msg
-                            }
-                        }
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Spacer(Modifier.height(20.dp))
+                SectionHeader("Instructions")
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = SoftBg,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("PDF", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AppBlue)
-                    Spacer(Modifier.width(12.dp))
                     Text(
-                        "Assignment file: " + a.fileName,
-                        fontSize = 14.sp, color = AppBlue, modifier = Modifier.weight(1f)
+                        a.instructions, fontSize = 14.sp, lineHeight = 20.sp,
+                        color = BodyText, modifier = Modifier.padding(14.dp)
                     )
                 }
             }
 
+            if (a.fileUrl.isNotBlank()) {
+                Spacer(Modifier.height(20.dp))
+                SectionHeader("Assignment file")
+                FileCard(a.fileName, "Tap to open") {
+                    openPdfExternally(context, a.fileUrl) { msg ->
+                        statusIsError = true
+                        status = msg
+                    }
+                }
+            }
+
             Spacer(Modifier.height(20.dp))
-            Text("Your work", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = DarkText)
-            Spacer(Modifier.height(8.dp))
+            SectionHeader("Your work")
 
             if (sub != null) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, AppBlue),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text("Submitted", fontSize = 12.sp, color = AppBlue)
-                        Spacer(Modifier.height(4.dp))
-                        Text(sub.fileName, fontSize = 14.sp, color = DarkText)
-                        Text(
-                            formatDateTime(sub.submittedAt),
-                            fontSize = 12.sp, color = MutedText
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        TextButton(onClick = {
-                            openPdfExternally(context, sub.fileUrl) { msg ->
-                                statusIsError = true
-                                status = msg
-                            }
-                        }) { Text("Open my file") }
+                FileCard(sub.fileName, "Submitted " + formatDateTime(sub.submittedAt)) {
+                    openPdfExternally(context, sub.fileUrl) { msg ->
+                        statusIsError = true
+                        status = msg
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -346,7 +377,10 @@ private fun StudentAssignmentDetail(
                             strokeWidth = 2.dp
                         )
                     } else {
-                        Text(if (sub == null) "Upload PDF and submit" else "Replace my file", fontSize = 15.sp)
+                        Text(
+                            if (sub == null) "Upload PDF and submit" else "Replace my file",
+                            fontSize = 15.sp
+                        )
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -355,9 +389,9 @@ private fun StudentAssignmentDetail(
                     fontSize = 11.sp, color = MutedText
                 )
             } else if (sub == null) {
-                Text(
-                    "The deadline has passed. Submissions are closed.",
-                    fontSize = 13.sp, color = MissedFg
+                EmptyCard(
+                    "Submissions are closed",
+                    "The deadline has passed, so you can't upload anymore."
                 )
             }
 
@@ -365,10 +399,42 @@ private fun StudentAssignmentDetail(
                 Spacer(Modifier.height(10.dp))
                 Text(
                     it, fontSize = 13.sp,
-                    color = if (statusIsError) MaterialTheme.colorScheme.error else AppBlue
+                    color = if (statusIsError) AlertRed else AppBlue
                 )
             }
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun FileCard(fileName: String, subtitle: String, onOpen: () -> Unit) {
+    Surface(
+        onClick = onOpen,
+        shape = RoundedCornerShape(16.dp),
+        color = Color.White,
+        border = BorderStroke(1.dp, BorderGray),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(40.dp).background(AppLightBlue, RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("PDF", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = AppBlue)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    fileName, fontSize = 14.sp, color = DarkText,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+                Text(subtitle, fontSize = 12.sp, color = MutedText)
+            }
+            Text("Open", fontSize = 13.sp, color = AppBlue)
         }
     }
 }
