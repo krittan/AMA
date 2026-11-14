@@ -64,7 +64,7 @@ fun FsSubjectCard(
         else Modifier
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = Color.White,
+        color = AppSurface,
         border = BorderStroke(1.dp, BorderGray),
         modifier = Modifier.fillMaxWidth().then(clickModifier)
     ) {
@@ -100,7 +100,7 @@ fun SubjectsListScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> Unit
     val subjects = rememberSubjects()
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { AppBottomBar("Materials", onNavigate) }
     ) { padding ->
         Column(
@@ -210,7 +210,7 @@ fun ManageSubjectsScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> Un
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("Materials", onNavigate) }
     ) { padding ->
         Column(
@@ -290,7 +290,7 @@ fun ManageSubjectsScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> Un
                 if (saving) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(22.dp),
-                        color = Color.White,
+                        color = AppSurface,
                         strokeWidth = 2.dp
                     )
                 } else {

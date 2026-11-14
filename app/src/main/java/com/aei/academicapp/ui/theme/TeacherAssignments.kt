@@ -74,7 +74,7 @@ private fun AssignmentListView(
     onNavigate: (String) -> Unit
 ) {
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("Assignments", onNavigate) }
     ) { padding ->
         Column(
@@ -112,7 +112,7 @@ private fun AssignmentListView(
                 Surface(
                     onClick = { onOpen(a.id) },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -184,7 +184,7 @@ private fun AssignmentDetailView(
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("Assignments", onNavigate) }
     ) { padding ->
         Column(
@@ -271,7 +271,7 @@ private fun AssignmentDetailView(
                 Surface(
                     onClick = { openPdfExternally(context, a.fileUrl) { msg -> status = msg } },
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -311,7 +311,7 @@ private fun AssignmentDetailView(
             submissions.sortedByDescending { it.submittedAt }.forEach { s ->
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -476,7 +476,7 @@ private fun AssignmentCreateForm(
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("Assignments", onNavigate) }
     ) { padding ->
         Column(
@@ -594,7 +594,7 @@ private fun AssignmentCreateForm(
             ) {
                 if (saving) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp
+                        modifier = Modifier.size(22.dp), color = AppSurface, strokeWidth = 2.dp
                     )
                 } else {
                     Text("Post assignment", fontSize = 15.sp)

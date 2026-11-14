@@ -15,7 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -25,10 +25,9 @@ import androidx.compose.ui.unit.sp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
-val AppGray = Color(0xFF6B7280)
-
 @Composable
 fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
+    val view = LocalView.current
     var isStudent by remember { mutableStateOf(true) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -37,9 +36,16 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var showReset by remember { mutableStateOf(false) }
 
+    fun fail(message: String) {
+        loading = false
+        error = message
+        Haptics.error(view)
+    }
+
     fun signIn() {
         if (email.isBlank() || password.isBlank()) {
             error = "Enter your email and password"
+            Haptics.error(view)
             return
         }
         loading = true
@@ -50,79 +56,71 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
             .addOnSuccessListener { result ->
                 val uid = result.user?.uid
                 if (uid == null) {
-                    loading = false
-                    error = "Sign-in failed. Try again."
+                    fail("Sign-in failed. Try again.")
                     return@addOnSuccessListener
                 }
                 FirebaseFirestore.getInstance()
                     .collection("users").document(uid).get()
                     .addOnSuccessListener { doc ->
-                        loading = false
-                        val role = doc.getString("role")
+                        val role = doc.getString("role") ?: ""
                         val name = doc.getString("name") ?: ""
                         if (!doc.exists() || (role != "student" && role != "teacher")) {
                             auth.signOut()
-                            error = "Your account has no role set. Contact your department."
+                            fail("Your account has no role set. Contact your department.")
                         } else if (role != wantedRole) {
                             auth.signOut()
-                            error = "This is a $role account. Select \"$role\" to continue."
+                            fail("This is a $role account. Select \"$role\" to continue.")
                         } else {
+                            loading = false
+                            Haptics.success(view)
                             onLoggedIn(name, role)
                         }
                     }
                     .addOnFailureListener {
-                        loading = false
                         auth.signOut()
-                        error = "Could not load your profile. Check your internet."
+                        fail("Could not load your profile. Check your internet.")
                     }
             }
             .addOnFailureListener {
-                loading = false
-                error = "Could not sign in. Check your email, password and internet."
+                fail("Could not sign in. Check your email, password and internet.")
             }
     }
+
     if (showReset) {
         ForgotPasswordDialog(initialEmail = email, onDismiss = { showReset = false })
     }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(AppBg)
             .systemBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ) {
-        // Logo + app name
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(36.dp)
-                    .background(AppBlue, RoundedCornerShape(8.dp))
-            )
+            HeaderLogo()
             Spacer(Modifier.width(12.dp))
-            Text("Academic Management App", fontSize = 18.sp)
+            Text("Academic Management App", fontSize = 18.sp, color = DarkText)
         }
 
         Spacer(Modifier.height(16.dp))
 
-        // Campus image placeholder (replace later with your exported image)
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(160.dp)
-                .background(Color(0xFFD1D5DB), RoundedCornerShape(20.dp))
-        )
+        CampusPhoto()
 
         Spacer(Modifier.height(24.dp))
 
-        Text("Your class.\nAll in one place.", fontSize = 32.sp, lineHeight = 38.sp)
+        Text(
+            "Your class.\nAll in one place.",
+            fontSize = 32.sp, lineHeight = 38.sp, color = DarkText
+        )
         Spacer(Modifier.height(8.dp))
         Text("A little less admin. A lot more learning.", color = AppGray, fontSize = 14.sp)
 
         Spacer(Modifier.height(24.dp))
 
-        Text("I'm joining as a", fontSize = 13.sp)
+        Text("I'm joining as a", fontSize = 13.sp, color = DarkText)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             RoleButton("Student", isStudent, Modifier.weight(1f)) { isStudent = true }
@@ -131,12 +129,12 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
 
         Spacer(Modifier.height(20.dp))
 
-        Text("Email", fontSize = 13.sp)
+        Text("Email", fontSize = 13.sp, color = DarkText)
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            placeholder = { Text("you@example.edu") },
+            placeholder = { Text("") },
             singleLine = true,
             shape = RoundedCornerShape(12.dp),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -145,7 +143,7 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
 
         Spacer(Modifier.height(16.dp))
 
-        Text("Password", fontSize = 13.sp)
+        Text("Password", fontSize = 13.sp, color = DarkText)
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = password,
@@ -191,7 +189,7 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
             if (loading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(22.dp),
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onPrimary,
                     strokeWidth = 2.dp
                 )
             } else {
@@ -204,7 +202,7 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
         Spacer(Modifier.height(16.dp))
 
         Text(
-            "Use your Assam Engineering Institute, Department of Computer Engineering account.\nYour classes will be ready when you sign in.",
+            "Your classes will be ready when you sign in.",
             color = AppGray,
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
@@ -216,21 +214,23 @@ fun LoginScreen(onLoggedIn: (name: String, role: String) -> Unit) {
 @Composable
 fun RoleButton(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Surface(
-        modifier = modifier
-            .height(52.dp)
-            .clickable { onClick() },
+        onClick = onClick,
+        modifier = modifier.height(52.dp),
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) AppLightBlue else Color.White,
-        border = BorderStroke(1.dp, if (selected) AppBlue else Color(0xFFE5E7EB))
+        color = if (selected) AppLightBlue else AppSurface,
+        border = BorderStroke(1.dp, if (selected) AppBlue else BorderGray)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            Text(label, color = if (selected) AppBlue else Color.Black)
+            Text(label, color = if (selected) AppBlue else DarkText)
             if (selected) {
                 Spacer(Modifier.width(6.dp))
-                Icon(Icons.Filled.CheckCircle, null, tint = AppBlue, modifier = Modifier.size(16.dp))
+                Icon(
+                    Icons.Filled.CheckCircle, null,
+                    tint = AppBlue, modifier = Modifier.size(16.dp)
+                )
             }
         }
     }

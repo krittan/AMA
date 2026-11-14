@@ -49,7 +49,7 @@ fun StudentHomeScreen(name: String, onNavigate: (String) -> Unit, onSeeNotices: 
         .format(Date()).uppercase()
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { AppBottomBar("Home", onNavigate) }
     ) { padding ->
         Column(
@@ -93,7 +93,7 @@ fun StudentHomeScreen(name: String, onNavigate: (String) -> Unit, onSeeNotices: 
                 Surface(
                     onClick = { onNavigate("Assignments") },
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -147,7 +147,7 @@ fun StudentHomeScreen(name: String, onNavigate: (String) -> Unit, onSeeNotices: 
             Surface(
                 onClick = { onNavigate("Materials") },
                 shape = RoundedCornerShape(16.dp),
-                color = Color.White,
+                color = AppSurface,
                 border = BorderStroke(1.dp, BorderGray),
                 modifier = Modifier.fillMaxWidth()
             ) {

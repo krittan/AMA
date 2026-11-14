@@ -71,7 +71,7 @@ fun TeacherHomeScreen(name: String, onNavigate: (String) -> Unit) {
         .format(Date()).uppercase()
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("Home", onNavigate) }
     ) { padding ->
         Column(
@@ -129,7 +129,7 @@ fun TeacherHomeScreen(name: String, onNavigate: (String) -> Unit) {
                 Surface(
                     onClick = { onNavigate("Assignments") },
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -167,7 +167,7 @@ fun TeacherHomeScreen(name: String, onNavigate: (String) -> Unit) {
                 Surface(
                     onClick = { onNavigate("Assignments") },
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -216,7 +216,7 @@ private fun ActionRow(icon: ImageVector, title: String, subtitle: String, onClic
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
-        color = Color.White,
+        color = AppSurface,
         border = BorderStroke(1.dp, BorderGray),
         modifier = Modifier.fillMaxWidth()
     ) {

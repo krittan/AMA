@@ -103,7 +103,7 @@ fun NoticesScreen(onNavigate: (String) -> Unit = {}, onBack: (() -> Unit)? = nul
         .format(Date()).uppercase()
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { AppBottomBar("Home", onNavigate) }
     ) { padding ->
         Column(
@@ -169,7 +169,7 @@ fun NoticesScreen(onNavigate: (String) -> Unit = {}, onBack: (() -> Unit)? = nul
 fun NoticeCard(n: NoticeItem) {
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = Color.White,
+        color = AppSurface,
         border = BorderStroke(1.dp, BorderGray),
         modifier = Modifier.fillMaxWidth()
     ) {

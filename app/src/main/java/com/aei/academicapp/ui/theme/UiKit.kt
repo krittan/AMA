@@ -19,8 +19,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val AlertRed = Color(0xFFB3261E)
-val AlertRedBg = Color(0xFFFDECEC)
+
 
 @Composable
 fun ScreenHeader(
@@ -48,7 +47,7 @@ fun AddPill(label: String, onClick: () -> Unit) {
             label,
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,
-            color = Color.White,
+            color = AppSurface,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
         )
     }

@@ -40,7 +40,7 @@ fun StudentProfileScreen(name: String, onLogout: () -> Unit, onNavigate: (String
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { AppBottomBar("People", onNavigate) }
     ) { padding ->
         Column(
@@ -73,7 +73,7 @@ fun StudentProfileScreen(name: String, onLogout: () -> Unit, onNavigate: (String
             SectionHeader("Account details")
             Surface(
                 shape = RoundedCornerShape(18.dp),
-                color = Color.White,
+                color = AppSurface,
                 border = BorderStroke(1.dp, BorderGray),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -88,7 +88,9 @@ fun StudentProfileScreen(name: String, onLogout: () -> Unit, onNavigate: (String
                     )
                 }
             }
-
+            Spacer(Modifier.height(20.dp))
+            SectionHeader("Preferences")
+            AppearanceCard()
             Spacer(Modifier.height(24.dp))
             OutlinedButton(
                 onClick = { confirm = true },
@@ -114,7 +116,7 @@ private fun StudentDetailRow(label: String, value: String) {
 @Composable
 fun StudentAiScreen(onNavigate: (String) -> Unit) {
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { AppBottomBar("AI", onNavigate) }
     ) { padding ->
         Column(
@@ -156,7 +158,7 @@ fun StudentAiScreen(onNavigate: (String) -> Unit) {
             ).forEach { (title, text) ->
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {

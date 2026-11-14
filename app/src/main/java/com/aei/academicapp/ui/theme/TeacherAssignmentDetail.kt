@@ -62,7 +62,7 @@ fun TeacherAssignmentDetailScreen(
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("Assignments", onNavigate) }
     ) { padding ->
         Column(
@@ -171,7 +171,7 @@ fun TeacherAssignmentDetailScreen(
                         openPdfExternally(context, a.fileUrl) { msg -> status = msg }
                     },
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -234,7 +234,7 @@ fun TeacherAssignmentDetailScreen(
                     .ifBlank { "S" }
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -269,7 +269,7 @@ fun TeacherAssignmentDetailScreen(
                             Text(
                                 "Open",
                                 fontSize = 12.sp,
-                                color = Color.White,
+                                color = AppSurface,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                             )
                         }

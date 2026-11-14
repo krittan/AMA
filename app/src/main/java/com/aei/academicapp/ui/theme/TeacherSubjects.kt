@@ -85,7 +85,7 @@ fun TeacherSubjectsScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> U
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("Materials", onNavigate) }
     ) { padding ->
         Column(
@@ -122,7 +122,7 @@ fun TeacherSubjectsScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> U
                 Surface(
                     onClick = { onOpen(s) },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -213,7 +213,7 @@ fun TeacherSubjectsScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> U
                         if (saving) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(22.dp),
-                                color = Color.White,
+                                color = AppSurface,
                                 strokeWidth = 2.dp
                             )
                         } else {

@@ -230,7 +230,7 @@ fun ChaptersScreen(
         )
     }
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = {
             if (isTeacher) TeacherBottomBar("Materials", onNavigate)
             else AppBottomBar("Materials", onNavigate)
@@ -289,7 +289,7 @@ fun ChaptersScreen(
                 val files = materials.filter { it.chapterId == c.id }
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -428,7 +428,7 @@ fun ChaptersScreen(
                     if (saving) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(22.dp),
-                            color = Color.White,
+                            color = AppSurface,
                             strokeWidth = 2.dp
                         )
                     } else {

@@ -103,7 +103,7 @@ private fun TeacherNoticeList(onNavigate: (String) -> Unit, onNew: () -> Unit) {
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("Notices", onNavigate) }
     ) { padding ->
         Column(
@@ -138,7 +138,7 @@ private fun TeacherNoticeList(onNavigate: (String) -> Unit, onNew: () -> Unit) {
             notices.forEach { n ->
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {

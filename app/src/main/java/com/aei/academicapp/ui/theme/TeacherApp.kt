@@ -53,7 +53,7 @@ fun TeacherApp(name: String, onLogout: () -> Unit) {
 
 @Composable
 fun TeacherBottomBar(selected: String, onSelect: (String) -> Unit) {
-    NavigationBar(containerColor = Color.White) {
+    NavigationBar(containerColor = AppBg) {
         val items = listOf(
             "Home" to Icons.Filled.Home,
             "Materials" to Icons.Filled.Menu,
@@ -70,7 +70,9 @@ fun TeacherBottomBar(selected: String, onSelect: (String) -> Unit) {
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = AppBlue,
                     selectedTextColor = AppBlue,
-                    indicatorColor = AppLightBlue
+                    indicatorColor = AppLightBlue,
+                    unselectedIconColor = MutedText,
+                    unselectedTextColor = MutedText
                 )
             )
         }
@@ -80,7 +82,7 @@ fun TeacherBottomBar(selected: String, onSelect: (String) -> Unit) {
 @Composable
 fun TeacherPlaceholder(tab: String, name: String, onNavigate: (String) -> Unit) {
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar(tab, onNavigate) }
     ) { padding ->
         Column(
@@ -105,7 +107,7 @@ fun TeacherPlaceholder(tab: String, name: String, onNavigate: (String) -> Unit) 
 @Composable
 fun TeacherProfileTab(name: String, onLogout: () -> Unit, onNavigate: (String) -> Unit) {
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("People", onNavigate) }
     ) { padding ->
         Column(
@@ -187,7 +189,7 @@ fun CreateNoticeScreen(
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("Notices", onNavigate) }
     ) { padding ->
         Column(
@@ -252,7 +254,7 @@ fun CreateNoticeScreen(
             ) {
                 if (saving) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp
+                        modifier = Modifier.size(22.dp), color = AppSurface, strokeWidth = 2.dp
                     )
                 } else {
                     Text("Publish notice", fontSize = 15.sp)

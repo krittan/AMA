@@ -38,7 +38,7 @@ fun TeacherProfileScreen(name: String, onLogout: () -> Unit, onNavigate: (String
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { TeacherBottomBar("People", onNavigate) }
     ) { padding ->
         Column(
@@ -71,7 +71,7 @@ fun TeacherProfileScreen(name: String, onLogout: () -> Unit, onNavigate: (String
             SectionHeader("Account details")
             Surface(
                 shape = RoundedCornerShape(18.dp),
-                color = Color.White,
+                color = AppSurface,
                 border = BorderStroke(1.dp, BorderGray),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -86,7 +86,9 @@ fun TeacherProfileScreen(name: String, onLogout: () -> Unit, onNavigate: (String
                     )
                 }
             }
-
+            Spacer(Modifier.height(20.dp))
+            SectionHeader("Preferences")
+            AppearanceCard()
             Spacer(Modifier.height(24.dp))
             OutlinedButton(
                 onClick = { confirm = true },

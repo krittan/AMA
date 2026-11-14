@@ -28,8 +28,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-val UrgentBg = Color(0xFFFFF4E5)
-val UrgentFg = Color(0xFF9A5B00)
+
 
 @Composable
 fun StudentAssignmentsScreen(studentName: String, onNavigate: (String) -> Unit) {
@@ -85,7 +84,7 @@ private fun StudentAssignmentList(
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { AppBottomBar("Assignments", onNavigate) }
     ) { padding ->
         Column(
@@ -139,7 +138,7 @@ private fun StudentAssignmentList(
                 Surface(
                     onClick = { onOpen(a.id) },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -238,7 +237,7 @@ private fun StudentAssignmentDetail(
     }
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { AppBottomBar("Assignments", onNavigate) }
     ) { padding ->
         Column(
@@ -373,7 +372,7 @@ private fun StudentAssignmentDetail(
                     if (uploading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(22.dp),
-                            color = Color.White,
+                            color = AppSurface,
                             strokeWidth = 2.dp
                         )
                     } else {
@@ -412,7 +411,7 @@ private fun FileCard(fileName: String, subtitle: String, onOpen: () -> Unit) {
     Surface(
         onClick = onOpen,
         shape = RoundedCornerShape(16.dp),
-        color = Color.White,
+        color = AppSurface,
         border = BorderStroke(1.dp, BorderGray),
         modifier = Modifier.fillMaxWidth()
     ) {

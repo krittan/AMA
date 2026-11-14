@@ -20,7 +20,7 @@ fun StudentSubjectsScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> U
     val subjects = rememberSubjects()
 
     Scaffold(
-        containerColor = Color.White,
+        containerColor = AppBg,
         bottomBar = { AppBottomBar("Materials", onNavigate) }
     ) { padding ->
         Column(
@@ -59,7 +59,7 @@ fun StudentSubjectsScreen(onNavigate: (String) -> Unit, onOpen: (FsSubject) -> U
                 Surface(
                     onClick = { onOpen(s) },
                     shape = RoundedCornerShape(18.dp),
-                    color = Color.White,
+                    color = AppSurface,
                     border = BorderStroke(1.dp, BorderGray),
                     modifier = Modifier.fillMaxWidth()
                 ) {
