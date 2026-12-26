@@ -41,7 +41,7 @@ fun StudentProfileScreen(name: String, onLogout: () -> Unit, onNavigate: (String
 
     Scaffold(
         containerColor = AppBg,
-        bottomBar = { AppBottomBar("People", onNavigate) }
+        bottomBar = { AppBottomBar("Profile", onNavigate) }
     ) { padding ->
         Column(
             Modifier

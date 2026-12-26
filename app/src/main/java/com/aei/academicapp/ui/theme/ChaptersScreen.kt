@@ -248,8 +248,6 @@ fun ChaptersScreen(
             BackPill("Subjects", onBack)
 
             Text(subject.name, fontSize = 28.sp, color = DarkText)
-
-            Text(subject.name, fontSize = 28.sp, color = DarkText)
             Spacer(Modifier.height(6.dp))
             Chip(subject.code, AppLightBlue, AppBlue)
             Spacer(Modifier.height(16.dp))

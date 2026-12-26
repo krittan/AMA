@@ -39,7 +39,7 @@ fun TeacherProfileScreen(name: String, onLogout: () -> Unit, onNavigate: (String
 
     Scaffold(
         containerColor = AppBg,
-        bottomBar = { TeacherBottomBar("People", onNavigate) }
+        bottomBar = { TeacherBottomBar("Profile", onNavigate) }
     ) { padding ->
         Column(
             Modifier

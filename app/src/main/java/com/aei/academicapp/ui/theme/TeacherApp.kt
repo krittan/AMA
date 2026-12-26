@@ -45,7 +45,7 @@ fun TeacherApp(name: String, onLogout: () -> Unit) {
                 TeacherSubjectsScreen(go, onOpen = { openSubject = it })
             }
         }
-        "People" -> TeacherProfileScreen(name, onLogout, go)
+        "Profile" -> TeacherProfileScreen(name, onLogout, go)
         "Home" -> TeacherHomeScreen(name, go)
         else -> TeacherPlaceholder(tab, name, go)
     }
@@ -59,7 +59,7 @@ fun TeacherBottomBar(selected: String, onSelect: (String) -> Unit) {
             "Materials" to Icons.Filled.Menu,
             "Assignments" to Icons.Filled.Check,
             "Notices" to Icons.Filled.Notifications,
-            "People" to Icons.Filled.Person
+            "Profile" to Icons.Filled.Person
         )
         items.forEach { (label, icon) ->
             NavigationBarItem(
@@ -108,7 +108,7 @@ fun TeacherPlaceholder(tab: String, name: String, onNavigate: (String) -> Unit) 
 fun TeacherProfileTab(name: String, onLogout: () -> Unit, onNavigate: (String) -> Unit) {
     Scaffold(
         containerColor = AppBg,
-        bottomBar = { TeacherBottomBar("People", onNavigate) }
+        bottomBar = { TeacherBottomBar("Profile", onNavigate) }
     ) { padding ->
         Column(
             Modifier

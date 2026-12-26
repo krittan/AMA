@@ -22,7 +22,7 @@ fun AppBottomBar(selectedLabel: String, onSelect: (String) -> Unit = {}) {
             "Materials" to Icons.Filled.Menu,
             "Assignments" to Icons.Filled.Check,
             "AI" to Icons.Filled.Star,
-            "People" to Icons.Filled.Person
+            "Profile" to Icons.Filled.Person
         )
         items.forEach { (label, icon) ->
             NavigationBarItem(

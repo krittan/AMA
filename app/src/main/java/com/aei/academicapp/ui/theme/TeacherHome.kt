@@ -82,7 +82,7 @@ fun TeacherHomeScreen(name: String, onNavigate: (String) -> Unit) {
                 .padding(horizontal = 20.dp)
         ) {
             ScreenHeader(dateText, "$greeting,\n$firstName") {
-                Box(Modifier.clip(CircleShape).clickable { onNavigate("People") }) {
+                Box(Modifier.clip(CircleShape).clickable { onNavigate("Profile") }) {
                     InitialsAvatar(name, 46.dp, 15.sp)
                 }
             }
